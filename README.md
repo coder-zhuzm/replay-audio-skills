@@ -12,6 +12,22 @@
   - `SKILL.md`：供 AI Agent 调用的 `replay-bridge` 技能说明。
 - **`skills/audio-production/`**：
   - `SKILL.md`：端到端音频翻唱生产流程规范，涵盖工作区初始化、本地曲库检索与多版本/格式校验、联动 `replay-bridge` 批量转换，以及成品人声与伴奏配对归档。
+- **`docs/index.html`**：GitHub Pages 静态介绍页（可在仓库 `Settings -> Pages` 中选择 `main` 分支 `/docs` 目录一键发布）。
+
+## 工作流架构
+
+```mermaid
+flowchart LR
+    A[本地曲库 / 夸克网盘] -->|audio-production 阶段一| B[工作区 源/ 目录<br/>歌名-人声.wav + 歌名-伴奏.wav]
+    B -->|replay-bridge batch| C{检测 Replay 后端}
+    C -->|客户端已运行| D[复用当前动态端口]
+    C -->|未运行| E[无界面拉起 replay-server-win.exe]
+    D --> F[POST /create_song<br/>RVC 模型推理]
+    E --> F
+    F -->|导出 .wav 成品| G[工作区根目录<br/>歌名-人声.wav]
+    F -.->|客户端关闭时安全写入| H[(Replay db.json<br/>资源库历史)]
+    G -->|audio-production 阶段二| I[自动配对伴奏<br/>歌名-人声 + 歌名-伴奏]
+```
 
 ## 环境要求
 

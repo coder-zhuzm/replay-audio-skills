@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Replay Audio Skills & CLI Bridge</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
+    header {
+      text-align: center;
+      padding: 40px 24px;
+      background: linear-gradient(135deg, rgba(88,166,255,0.12), rgba(188,140,255,0.10));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 36px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 12px; font-size: 2.1rem; letter-spacing: -0.02em; }
+    header p { margin: 0 auto; max-width: 680px; color: var(--muted); font-size: 1.05rem; }
+    h2 { margin: 40px 0 16px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .step {
+      flex: 1 1 150px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .step strong { display: block; font-size: 0.95rem; margin-bottom: 4px; color: var(--green); }
+    .step span { font-size: 0.82rem; color: var(--muted); }
+    .arrow { color: var(--purple); font-weight: bold; font-size: 1.2rem; }
+    pre {
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      color: #d2a8ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .cmd-box { position: relative; }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: rgba(255,255,255,0.03); color: var(--muted); font-weight: 600; }
+    footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Zero-Dependency Python CLI · Agent Skills</div>
+      <h1>Replay Audio Skills & CLI Bridge</h1>
+      <p>通过本地 FastAPI 接口直接驱动 Replay AI 翻唱推理，打通「曲库整理 → 批量转换 → 历史同步 → 伴奏配对」全自动生产流水线。</p>
+    </header>
+
+    <h2>全自动工作流</h2>
+    <div class="flow">
+      <div class="step"><strong>1. 素材整理</strong><span>audio-production<br/>提取干声/伴奏至 源/</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><strong>2. 服务探测</strong><span>自动发现运行端口<br/>或无界面拉起后端</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><strong>3. 批量推理</strong><span>replay-bridge batch<br/>POST /create_song</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><strong>4. 历史同步</strong><span>GUI 关闭时安全写入<br/>db.json 资源库</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><strong>5. 成品交付</strong><span>歌名-人声.wav +<br/>歌名-伴奏.wav 成对输出</span></div>
+    </div>
+
+    <h2>核心特性</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>零依赖单脚本</h3>
+        <p>仅使用 Python 3 标准库编写，无需安装额外 pip 包，开箱即用。</p>
+      </div>
+      <div class="card">
+        <h3>双模式自动连接</h3>
+        <p>Replay 客户端开着时自动复用动态端口；未打开时自动在后台无界面拉起推理服务。</p>
+      </div>
+      <div class="card">
+        <h3>安全历史同步</h3>
+        <p>默认开启 <code>--sync-db</code>，仅在 <code>Replay.exe</code> 未运行时原子写入 <code>db.json</code>，避免被客户端覆盖。</p>
+      </div>
+    </div>
+
+    <h2>快速上手</h2>
+    <div class="cmd-box">
+      <button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code># 1. 检查 Replay 服务与 CUDA 设备状态
+python skills/replay-bridge/scripts/replay_cli.py status
+
+# 2. 查看可用模型列表
+python skills/replay-bridge/scripts/replay_cli.py models
+
+# 3. 单首干声转换
+python skills/replay-bridge/scripts/replay_cli.py convert --input "song-vocal.wav" --model long1128 --out "out/song-vocal.wav"
+
+# 4. 批量转换目录下所有干声（跳过已存在成品）
+python skills/replay-bridge/scripts/replay_cli.py batch --dir "D:\生产\龙\源" --model long1128 --out "D:\生产\龙" --skip-existing</code></pre>
+    </div>
+
+    <h2>默认推理参数</h2>
+    <table>
+      <thead>
+        <tr><th>参数</th><th>默认值</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>--pre-stemmed</code></td><td><code>true</code></td><td>输入为已分离人声干声</td></tr>
+        <tr><td><code>--de-echo</code></td><td><code>true</code></td><td>开启去回声与混响</td></tr>
+        <tr><td><code>--f0</code></td><td><code>rmvpe</code></td><td>音调检测算法</td></tr>
+        <tr><td><code>--index / --protect / --volume</code></td><td><code>0.5 / 0.33 / 1.0</code></td><td>RVC 索引比率 / 辅音保护 / 音量包络</td></tr>
+        <tr><td><code>--format</code></td><td><code>wav</code></td><td>无损 WAV 成品输出</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      MIT License · <a href="https://pan.quark.cn/s/18de5c6b7635?pwd=9NSb" target="_blank" rel="noopener">Replay v8.7.2 中文版下载（提取码: 9NSb）</a>
+    </footer>
+  </div>
+  <script>
+    function copyCode(btn) {
+      const code = btn.nextElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = '已复制';
+        setTimeout(() => btn.textContent = '复制', 1500);
+      });
+    }
+  </script>
+</body>
+</html>

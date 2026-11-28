@@ -12,6 +12,22 @@ A lightweight, zero-dependency Python CLI bridge and Agent Skills collection for
   - `SKILL.md`: Agent skill definition for `replay-bridge`.
 - **`skills/audio-production/`**:
   - `SKILL.md`: End-to-end production workflow skill covering source vocal/accompaniment collection, multi-version & format checks, batch conversion via `replay-bridge`, and final pairing.
+- **`docs/index.html`**: Standalone GitHub Pages site (enable in `Settings -> Pages` -> `main` branch `/docs` folder).
+
+## Workflow Architecture
+
+```mermaid
+flowchart LR
+    A[Local Library / Cloud Drive] -->|audio-production Stage 1| B[Workspace 源/ Dir<br/>song-vocal.wav + song-inst.wav]
+    B -->|replay-bridge batch| C{Detect Replay Server}
+    C -->|GUI Running| D[Reuse Active Port]
+    C -->|Not Running| E[Launch Headless Server]
+    D --> F[POST /create_song<br/>RVC Inference]
+    E --> F
+    F -->|Export .wav| G[Workspace Root<br/>song-vocal.wav]
+    F -.->|Safe Write if GUI Closed| H[(Replay db.json<br/>Library History)]
+    G -->|audio-production Stage 2| I[Pair Accompaniment<br/>song-vocal + song-inst]
+```
 
 ## Requirements
 
