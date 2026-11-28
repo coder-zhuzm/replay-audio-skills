@@ -364,7 +364,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
 
 
 def add_conversion_flags(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--model", required=True, help="Model folder name under models/, e.g. long1128")
+    p.add_argument("--model", required=True, help="Model folder name under models/, e.g. singer_model_v1")
     p.add_argument("--pitch", type=int, default=0, help="Vocal pitch shift (default: 0)")
     p.add_argument("--instrumentals-pitch", type=int, default=None, help="Instrumentals pitch shift (default: null)")
     p.add_argument("--pre-stemmed", action=argparse.BooleanOptionalAction, default=True, help="Input is pre-stemmed vocal (default: true)")

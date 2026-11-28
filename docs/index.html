@@ -619,14 +619,14 @@
           <div class="term-title">replay_cli.py — powershell</div>
         </div>
         <div class="term-body">
-          <div><span class="t-prompt">PS&gt;</span> <span class="t-cmd">python replay_cli.py batch</span> <span class="t-flag">--dir</span> <span class="t-str">"D:\生产\龙\源"</span> <span class="t-flag">--model</span> <span class="t-str">long1128</span> <span class="t-flag">--out</span> <span class="t-str">"D:\生产\龙"</span></div>
-          <div class="t-dim">[空心-人声.wav] status=processing progress=0.64</div>
-          <div class="t-dim">[空心-人声.wav] status=completed  progress=1.0</div>
+          <div><span class="t-prompt">PS&gt;</span> <span class="t-cmd">python replay_cli.py batch</span> <span class="t-flag">--dir</span> <span class="t-str">"D:\workspace\singer_a\源"</span> <span class="t-flag">--model</span> <span class="t-str">singer_model_v1</span> <span class="t-flag">--out</span> <span class="t-str">"D:\workspace\singer_a"</span></div>
+          <div class="t-dim">[demo_song-人声.wav] status=processing progress=0.64</div>
+          <div class="t-dim">[demo_song-人声.wav] status=completed  progress=1.0</div>
           <div>{</div>
           <div>&nbsp;&nbsp;<span class="t-key">"jobId"</span>: <span class="t-val">"560a7182fce6434294e9c73a24809af5"</span>,</div>
-          <div>&nbsp;&nbsp;<span class="t-key">"modelId"</span>: <span class="t-val">"long1128"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"modelId"</span>: <span class="t-val">"singer_model_v1"</span>,</div>
           <div>&nbsp;&nbsp;<span class="t-key">"device"</span>: <span class="t-val">"cuda"</span>,</div>
-          <div>&nbsp;&nbsp;<span class="t-key">"copiedTo"</span>: <span class="t-val">"D:\\生产\\龙\\空心-人声.wav"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"copiedTo"</span>: <span class="t-val">"D:\\workspace\\singer_a\\demo_song-人声.wav"</span>,</div>
           <div>&nbsp;&nbsp;<span class="t-key">"dbSynced"</span>: <span class="t-val">true</span></div>
           <div>}</div>
         </div>
@@ -696,15 +696,15 @@
           </div>
           <div class="field">
             <label>--model</label>
-            <input id="bModel" type="text" value="long1128" oninput="updateCmd()" />
+            <input id="bModel" type="text" value="singer_model_v1" oninput="updateCmd()" />
           </div>
           <div class="field full" id="fInputWrap">
             <label id="fInputLabel">--dir (源干声目录)</label>
-            <input id="bInput" type="text" value="D:\生产\龙\源" oninput="updateCmd()" />
+            <input id="bInput" type="text" value="D:\workspace\singer_a\源" oninput="updateCmd()" />
           </div>
           <div class="field full" id="fOutWrap">
             <label>--out (成品输出路径)</label>
-            <input id="bOut" type="text" value="D:\生产\龙" oninput="updateCmd()" />
+            <input id="bOut" type="text" value="D:\workspace\singer_a" oninput="updateCmd()" />
           </div>
           <div class="field">
             <label>--f0</label>
@@ -839,9 +839,9 @@
     // Interactive CLI Command Builder
     function updateCmd() {
       const mode = document.getElementById('bMode').value;
-      const model = document.getElementById('bModel').value.trim() || 'long1128';
-      const input = document.getElementById('bInput').value.trim() || 'D:\\生产\\龙\\源';
-      const out = document.getElementById('bOut').value.trim() || 'D:\\生产\\龙';
+      const model = document.getElementById('bModel').value.trim() || 'singer_model_v1';
+      const input = document.getElementById('bInput').value.trim() || 'D:\\workspace\\singer_a\\源';
+      const out = document.getElementById('bOut').value.trim() || 'D:\\workspace\\singer_a';
       const f0 = document.getElementById('bF0').value;
       const pitch = parseInt(document.getElementById('bPitch').value, 10);
       const preStem = document.getElementById('bPreStem').checked;
