@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#08090c"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="url(#ring)" stroke-width="2.5"/>
+  <rect x="13" y="26" width="5" height="12" rx="2.5" fill="url(#wave)"/>
+  <rect x="22" y="18" width="5" height="28" rx="2.5" fill="url(#wave)"/>
+  <rect x="31" y="12" width="5" height="40" rx="2.5" fill="url(#wave)"/>
+  <rect x="40" y="20" width="5" height="24" rx="2.5" fill="url(#wave)"/>
+  <rect x="49" y="26" width="5" height="12" rx="2.5" fill="url(#wave)"/>
+</svg>
