@@ -514,10 +514,12 @@
       background: #090b10;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
-      line-height: 1.75;
+      padding: 16px 18px;
+      line-height: 1.8;
       color: #cbd5e1;
+      white-space: pre;
       overflow-x: auto;
+      margin: 0;
     }
     .tree .dir { color: var(--accent); }
     .tree .comment { color: var(--text-muted); }
@@ -787,18 +789,20 @@
         <div class="panel">
           <h3 data-i18n="i_tree_t">仓库结构（无需复制到 Replay 安装目录）</h3>
           <p data-i18n="i_tree_d">脚本会自动读取 <code>%APPDATA%\Replay\com.replay.Replay</code>（也可通过 <code>REPLAY_HOME</code> 环境变量覆盖），放在任意目录均可运行。</p>
-          <div class="tree">
-<span class="dir">replay-audio-skills/</span>
-├── README.md                 <span class="comment"># 简体中文文档</span>
-├── README.en.md              <span class="comment"># English Documentation</span>
-├── docs/index.html           <span class="comment"># GitHub Pages 介绍页</span>
+          <pre class="tree"><span class="dir">replay-audio-skills/</span>
+├── README.md                    <span class="comment"># 简体中文文档</span>
+├── README.en.md                 <span class="comment"># English Documentation</span>
+├── <span class="dir">docs/</span>
+│   ├── index.html               <span class="comment"># GitHub Pages 介绍页</span>
+│   └── favicon.svg              <span class="comment"># 矢量声波图标</span>
 └── <span class="dir">skills/</span>
-    ├── <span class="dir">replay-bridge/</span>        <span class="comment"># Replay CLI 桥接技能</span>
+    ├── <span class="dir">replay-bridge/</span>           <span class="comment"># Replay CLI 桥接技能</span>
     │   ├── SKILL.md
-    │   └── scripts/replay_cli.py
-    └── <span class="dir">audio-production/</span>     <span class="comment"># 曲库整理与交付技能</span>
-        └── SKILL.md
-          </div>
+    │   └── <span class="dir">scripts/</span>
+    │       ├── replay_cli.py
+    │       └── replay-cli.cmd
+    └── <span class="dir">audio-production/</span>        <span class="comment"># 曲库整理与交付技能</span>
+        └── SKILL.md</pre>
         </div>
 
         <div class="panel">
