@@ -3,189 +3,964 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Replay Audio Skills & CLI Bridge</title>
+  <title>Replay Audio Skills — AI 翻唱自动化 CLI & Agent 技能套件</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --green: #3fb950;
-      --purple: #bc8cff;
+      --bg: #08090c;
+      --bg-elevated: #0f1117;
+      --bg-card: rgba(20, 23, 31, 0.72);
+      --bg-card-hover: rgba(28, 32, 44, 0.88);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --amber: #f59e0b;
+      --green: #34d399;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      font-family: var(--sans);
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
-    header {
-      text-align: center;
-      padding: 40px 24px;
-      background: linear-gradient(135deg, rgba(88,166,255,0.12), rgba(188,140,255,0.10));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 36px;
+
+    /* Subtle Studio Grid Background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.10), transparent 38%),
+        radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.10), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(52, 211, 153, 0.06), transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      pointer-events: none;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: rgba(88,166,255,0.15);
-      color: var(--accent);
-      border: 1px solid rgba(88,166,255,0.3);
-      margin-bottom: 12px;
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(8, 9, 12, 0.76);
+      border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0 0 12px; font-size: 2.1rem; letter-spacing: -0.02em; }
-    header p { margin: 0 auto; max-width: 680px; color: var(--muted); font-size: 1.05rem; }
-    h2 { margin: 40px 0 16px; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--accent); }
-    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
-    .flow {
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
     }
-    .step {
-      flex: 1 1 150px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .lang-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Layout */
+    main { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; }
+    section { margin-top: 84px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 520px;
+    }
+
+    /* Hero */
+    .hero {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      margin-bottom: 20px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(120deg, #ffffff 15%, #38bdf8 60%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      margin-bottom: 28px;
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
       border-radius: 10px;
-      padding: 12px 14px;
-      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
     }
-    .step strong { display: block; font-size: 0.95rem; margin-bottom: 4px; color: var(--green); }
-    .step span { font-size: 0.82rem; color: var(--muted); }
-    .arrow { color: var(--purple); font-weight: bold; font-size: 1.2rem; }
-    pre {
-      background: #090d13;
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #060913;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.34);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .hero-metrics {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .metric strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .metric span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Terminal Preview */
+    .terminal {
+      background: #0b0d13;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+    }
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+    }
+    .term-dots { display: flex; gap: 7px; }
+    .term-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .term-dots i:nth-child(1) { background: #ef4444; }
+    .term-dots i:nth-child(2) { background: #f59e0b; }
+    .term-dots i:nth-child(3) { background: #22c55e; }
+    .term-title {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .term-body {
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      line-height: 1.7;
+      color: #d1d5db;
+    }
+    .t-prompt { color: var(--green); }
+    .t-cmd { color: #f8fafc; }
+    .t-flag { color: #7dd3fc; }
+    .t-str { color: #fcd34d; }
+    .t-key { color: #c4b5fd; }
+    .t-val { color: #6ee7b7; }
+    .t-dim { color: #6b7280; }
+
+    /* Animated Waveform Strip */
+    .wave-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 20px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      padding-top: 14px;
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      opacity: 0.75;
+      animation: wave 1.4s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { height: 6px; opacity: 0.45; }
+      50% { height: var(--h, 24px); opacity: 0.95; }
+    }
+
+    /* Pipeline Flow */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      position: relative;
+    }
+    .stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .stage:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-3px);
+    }
+    .stage-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stage-tag {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(167, 139, 250, 0.14);
+      color: #c4b5fd;
+    }
+    .stage h3 { font-size: 0.98rem; margin-bottom: 6px; font-weight: 600; }
+    .stage p { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.55; }
+
+    /* Interactive CLI Builder */
+    .builder {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+    }
+    .field input[type="text"],
+    .field select {
+      background: #0a0c12;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input[type="text"]:focus,
+    .field select:focus { border-color: var(--accent); }
+    .field input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    .toggles {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .chip-toggle input { accent-color: var(--accent); }
+    .chip-toggle:has(input:checked) {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text);
+    }
+    .output-panel {
+      display: flex;
+      flex-direction: column;
+      background: #090b10;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .output-head span {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.22); }
+    .output-code {
+      padding: 18px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      flex: 1;
+      line-height: 1.75;
+    }
+    .output-note {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    /* Feature Grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .feat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.2s;
+    }
+    .feat:hover { border-color: var(--border-strong); }
+    .feat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+    .feat h3 { font-size: 1rem; margin-bottom: 8px; }
+    .feat p { font-size: 0.87rem; color: var(--text-secondary); }
+
+    /* Skills & Download Two-Column */
+    .split {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .panel h3 { font-size: 1.08rem; margin-bottom: 12px; }
+    .panel p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px; }
+    .tree {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: #090b10;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      line-height: 1.75;
+      color: #cbd5e1;
       overflow-x: auto;
+    }
+    .tree .dir { color: var(--accent); }
+    .tree .comment { color: var(--text-muted); }
+
+    .dl-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), rgba(167, 139, 250, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .pwd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 9, 12, 0.65);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-family: var(--mono);
       font-size: 0.88rem;
-      color: #d2a8ff;
     }
-    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    .cmd-box { position: relative; }
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
+
+    footer {
+      margin-top: 88px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
     }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
-    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    th { background: rgba(255,255,255,0.03); color: var(--muted); font-weight: 600; }
-    footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: 0.85rem; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    footer a { color: var(--text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 920px) {
+      .hero, .builder, .split { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr; }
+      .nav-links a { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="badge">Zero-Dependency Python CLI · Agent Skills</div>
-      <h1>Replay Audio Skills & CLI Bridge</h1>
-      <p>通过本地 FastAPI 接口直接驱动 Replay AI 翻唱推理，打通「曲库整理 → 批量转换 → 历史同步 → 伴奏配对」全自动生产流水线。</p>
-    </header>
+  <div class="bg-grid"></div>
 
-    <h2>全自动工作流</h2>
-    <div class="flow">
-      <div class="step"><strong>1. 素材整理</strong><span>audio-production<br/>提取干声/伴奏至 源/</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><strong>2. 服务探测</strong><span>自动发现运行端口<br/>或无界面拉起后端</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><strong>3. 批量推理</strong><span>replay-bridge batch<br/>POST /create_song</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><strong>4. 历史同步</strong><span>GUI 关闭时安全写入<br/>db.json 资源库</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><strong>5. 成品交付</strong><span>歌名-人声.wav +<br/>歌名-伴奏.wav 成对输出</span></div>
-    </div>
-
-    <h2>核心特性</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>零依赖单脚本</h3>
-        <p>仅使用 Python 3 标准库编写，无需安装额外 pip 包，开箱即用。</p>
-      </div>
-      <div class="card">
-        <h3>双模式自动连接</h3>
-        <p>Replay 客户端开着时自动复用动态端口；未打开时自动在后台无界面拉起推理服务。</p>
-      </div>
-      <div class="card">
-        <h3>安全历史同步</h3>
-        <p>默认开启 <code>--sync-db</code>，仅在 <code>Replay.exe</code> 未运行时原子写入 <code>db.json</code>，避免被客户端覆盖。</p>
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 12h2M9 6v12M14 3v18M19 9v6" />
+          </svg>
+        </span>
+        <span>Replay Audio Skills</span>
+      </a>
+      <div class="nav-links">
+        <a href="#workflow" data-i18n="nav_workflow">工作流</a>
+        <a href="#builder" data-i18n="nav_builder">命令生成器</a>
+        <a href="#features" data-i18n="nav_features">核心特性</a>
+        <a href="#install" data-i18n="nav_install">安装与下载</a>
+        <button class="lang-btn" id="langToggle" onclick="toggleLang()">EN</button>
       </div>
     </div>
+  </nav>
 
-    <h2>快速上手</h2>
-    <div class="cmd-box">
-      <button class="copy-btn" onclick="copyCode(this)">复制</button>
-      <pre><code># 1. 检查 Replay 服务与 CUDA 设备状态
-python skills/replay-bridge/scripts/replay_cli.py status
+  <main>
+    <!-- Hero -->
+    <div class="hero">
+      <div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>Python 3 Stdlib · FastAPI Bridge · Agent Skills</span>
+        </div>
+        <h1>
+          <span class="gradient-text" data-i18n="hero_title">让本地 Replay 翻唱彻底自动化</span>
+        </h1>
+        <p class="hero-desc" data-i18n="hero_desc">
+          零第三方依赖的 Python CLI 桥接工具与 Agent 技能套件。直连本地 <code>replay-server-win.exe</code> 推理后端，自动完成素材整理、批量人声转换、无损 WAV 导出、资源库历史同步与伴奏配对。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#builder" data-i18n="cta_builder">立即生成 CLI 命令</a>
+          <a class="btn btn-ghost" href="#install" data-i18n="cta_download">获取 Replay 客户端</a>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric"><strong>0 deps</strong><span data-i18n="m_deps">纯 Python 标准库</span></div>
+          <div class="metric"><strong>Auto Port</strong><span data-i18n="m_port">自动探测 / 无界面拉起</span></div>
+          <div class="metric"><strong>db.json Sync</strong><span data-i18n="m_sync">安全写入资源库历史</span></div>
+        </div>
+      </div>
 
-# 2. 查看可用模型列表
-python skills/replay-bridge/scripts/replay_cli.py models
-
-# 3. 单首干声转换
-python skills/replay-bridge/scripts/replay_cli.py convert --input "song-vocal.wav" --model long1128 --out "out/song-vocal.wav"
-
-# 4. 批量转换目录下所有干声（跳过已存在成品）
-python skills/replay-bridge/scripts/replay_cli.py batch --dir "D:\生产\龙\源" --model long1128 --out "D:\生产\龙" --skip-existing</code></pre>
+      <div class="terminal">
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <div class="term-title">replay_cli.py — powershell</div>
+        </div>
+        <div class="term-body">
+          <div><span class="t-prompt">PS&gt;</span> <span class="t-cmd">python replay_cli.py batch</span> <span class="t-flag">--dir</span> <span class="t-str">"D:\生产\龙\源"</span> <span class="t-flag">--model</span> <span class="t-str">long1128</span> <span class="t-flag">--out</span> <span class="t-str">"D:\生产\龙"</span></div>
+          <div class="t-dim">[空心-人声.wav] status=processing progress=0.64</div>
+          <div class="t-dim">[空心-人声.wav] status=completed  progress=1.0</div>
+          <div>{</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"jobId"</span>: <span class="t-val">"560a7182fce6434294e9c73a24809af5"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"modelId"</span>: <span class="t-val">"long1128"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"device"</span>: <span class="t-val">"cuda"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"copiedTo"</span>: <span class="t-val">"D:\\生产\\龙\\空心-人声.wav"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="t-key">"dbSynced"</span>: <span class="t-val">true</span></div>
+          <div>}</div>
+        </div>
+        <div class="wave-strip" id="waveStrip" aria-hidden="true"></div>
+      </div>
     </div>
 
-    <h2>默认推理参数</h2>
-    <table>
-      <thead>
-        <tr><th>参数</th><th>默认值</th><th>说明</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>--pre-stemmed</code></td><td><code>true</code></td><td>输入为已分离人声干声</td></tr>
-        <tr><td><code>--de-echo</code></td><td><code>true</code></td><td>开启去回声与混响</td></tr>
-        <tr><td><code>--f0</code></td><td><code>rmvpe</code></td><td>音调检测算法</td></tr>
-        <tr><td><code>--index / --protect / --volume</code></td><td><code>0.5 / 0.33 / 1.0</code></td><td>RVC 索引比率 / 辅音保护 / 音量包络</td></tr>
-        <tr><td><code>--format</code></td><td><code>wav</code></td><td>无损 WAV 成品输出</td></tr>
-      </tbody>
-    </table>
+    <!-- Workflow -->
+    <section id="workflow">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">PIPELINE ARCHITECTURE</div>
+          <h2 class="section-title" data-i18n="wf_title">五步端到端全自动生产流水线</h2>
+        </div>
+        <p class="section-sub" data-i18n="wf_sub">将素材归档（audio-production）与模型推理（replay-bridge）解耦为独立技能，既可单独调用，也可串联成全自动流水线。</p>
+      </div>
+
+      <div class="pipeline">
+        <div class="stage">
+          <div class="stage-num"><span>01</span><span class="stage-tag">Stage 1</span></div>
+          <h3 data-i18n="s1_t">曲库检索与初始化</h3>
+          <p data-i18n="s1_d">自动扫描本地下载目录，提取干声与伴奏至 <code>源/</code>，多版本自动标出等待确认，默认忽略和声轨。</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num"><span>02</span><span class="stage-tag">Auto</span></div>
+          <h3 data-i18n="s2_t">服务探测 / 拉起</h3>
+          <p data-i18n="s2_d">检测运行中的 <code>replay-server-win</code> 动态端口；客户端未开时自动在后台无界面拉起服务。</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num"><span>03</span><span class="stage-tag">FastAPI</span></div>
+          <h3 data-i18n="s3_t">批量 RVC 推理</h3>
+          <p data-i18n="s3_d">调用 <code>POST /create_song</code>，锁定 <code>rmvpe</code>、去回声混响、<code>index=0.5</code> 等参数批量跑完并输出 WAV。</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num"><span>04</span><span class="stage-tag">Safe Write</span></div>
+          <h3 data-i18n="s4_t">资源库历史同步</h3>
+          <p data-i18n="s4_d">当 <code>Replay.exe</code> 未运行时自动原子写入 <code>db.json</code>，下次打开客户端即可在左侧资源库回听。</p>
+        </div>
+        <div class="stage">
+          <div class="stage-num"><span>05</span><span class="stage-tag">Stage 2</span></div>
+          <h3 data-i18n="s5_t">伴奏配对交付</h3>
+          <p data-i18n="s5_d">将 <code>源/</code> 中对应伴奏移至根目录，形成成对的 <code>歌名-人声.wav</code> 与 <code>歌名-伴奏.wav</code> 成品。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive CLI Builder -->
+    <section id="builder">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">INTERACTIVE COMMAND BUILDER</div>
+          <h2 class="section-title" data-i18n="b_title">交互式 CLI 命令生成器</h2>
+        </div>
+        <p class="section-sub" data-i18n="b_sub">调整右侧参数即可实时生成可直接粘贴到 PowerShell 执行的命令。</p>
+      </div>
+
+      <div class="builder">
+        <div class="controls">
+          <div class="field">
+            <label>command</label>
+            <select id="bMode" onchange="updateCmd()">
+              <option value="batch">batch (批量转换)</option>
+              <option value="convert">convert (单首转换)</option>
+              <option value="models">models (查看模型)</option>
+              <option value="status">status (服务状态)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>--model</label>
+            <input id="bModel" type="text" value="long1128" oninput="updateCmd()" />
+          </div>
+          <div class="field full" id="fInputWrap">
+            <label id="fInputLabel">--dir (源干声目录)</label>
+            <input id="bInput" type="text" value="D:\生产\龙\源" oninput="updateCmd()" />
+          </div>
+          <div class="field full" id="fOutWrap">
+            <label>--out (成品输出路径)</label>
+            <input id="bOut" type="text" value="D:\生产\龙" oninput="updateCmd()" />
+          </div>
+          <div class="field">
+            <label>--f0</label>
+            <select id="bF0" onchange="updateCmd()">
+              <option value="rmvpe">rmvpe (推荐)</option>
+              <option value="crepe">crepe</option>
+              <option value="mangio-crepe">mangio-crepe</option>
+              <option value="pm">pm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>--pitch (<span id="pitchVal">0</span>)</label>
+            <input id="bPitch" type="range" min="-12" max="12" value="0" oninput="document.getElementById('pitchVal').textContent=this.value;updateCmd()" />
+          </div>
+          <div class="toggles">
+            <label class="chip-toggle"><input type="checkbox" id="bPreStem" checked onchange="updateCmd()" /> pre-stemmed</label>
+            <label class="chip-toggle"><input type="checkbox" id="bDeEcho" checked onchange="updateCmd()" /> de-echo</label>
+            <label class="chip-toggle"><input type="checkbox" id="bSyncDb" checked onchange="updateCmd()" /> sync-db</label>
+            <label class="chip-toggle"><input type="checkbox" id="bSkip" checked onchange="updateCmd()" /> skip-existing</label>
+          </div>
+        </div>
+
+        <div class="output-panel">
+          <div class="output-head">
+            <span>PowerShell Command</span>
+            <button class="copy-btn" id="copyCmdBtn" onclick="copyBuiltCmd()" data-i18n="copy">复制命令</button>
+          </div>
+          <div class="output-code" id="builtCmd"></div>
+          <div class="output-note" data-i18n="b_note">
+            默认高级参数：<code>--index 0.5 --protect 0.33 --volume 1.0 --format wav --device cuda</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">WHY REPLAY-BRIDGE</div>
+          <h2 class="section-title" data-i18n="f_title">为高频翻唱工作流打磨的细节</h2>
+        </div>
+      </div>
+      <div class="features">
+        <div class="feat">
+          <div class="feat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <h3 data-i18n="f1_t">无需守着 Electron 界面</h3>
+          <p data-i18n="f1_d">自动发现已运行的后端端口；如果客户端没打开，直接在后台无界面拉起 <code>replay-server-win.exe</code>，省内存且可被任意 Agent 随时调用。</p>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 data-i18n="f2_t">防覆盖安全同步 db.json</h3>
+          <p data-i18n="f2_d">写入历史记录前会先检测 <code>Replay.exe</code> 进程状态：仅在客户端关闭时原子替换写入，避免运行中的 Electron 内存缓存覆盖记录。</p>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <h3 data-i18n="f3_t">模块化 Agent Skills</h3>
+          <p data-i18n="f3_d"><code>replay-bridge</code> 与 <code>audio-production</code> 独立拆分，复制到任何支持 Skill 规范的 AI Agent 目录即可开箱即用。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install & Download -->
+    <section id="install">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">SETUP & RESOURCES</div>
+          <h2 class="section-title" data-i18n="i_title">目录结构与客户端下载</h2>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <h3 data-i18n="i_tree_t">仓库结构（无需复制到 Replay 安装目录）</h3>
+          <p data-i18n="i_tree_d">脚本会自动读取 <code>%APPDATA%\Replay\com.replay.Replay</code>（也可通过 <code>REPLAY_HOME</code> 环境变量覆盖），放在任意目录均可运行。</p>
+          <div class="tree">
+<span class="dir">replay-audio-skills/</span>
+├── README.md                 <span class="comment"># 简体中文文档</span>
+├── README.en.md              <span class="comment"># English Documentation</span>
+├── docs/index.html           <span class="comment"># GitHub Pages 介绍页</span>
+└── <span class="dir">skills/</span>
+    ├── <span class="dir">replay-bridge/</span>        <span class="comment"># Replay CLI 桥接技能</span>
+    │   ├── SKILL.md
+    │   └── scripts/replay_cli.py
+    └── <span class="dir">audio-production/</span>     <span class="comment"># 曲库整理与交付技能</span>
+        └── SKILL.md
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 data-i18n="i_dl_t">Replay 客户端环境</h3>
+          <p data-i18n="i_dl_d">仅需 Windows + Replay 客户端 + Python 3.10+（无需 pip 安装任何依赖包）。</p>
+          <div class="dl-box">
+            <div>
+              <strong style="font-size:0.98rem;">Replay v8.7.2 中文版</strong>
+              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;" data-i18n="i_dl_sub">夸克网盘分享包，安装后自动包含 CUDA 推理后端</div>
+            </div>
+            <div class="pwd-row">
+              <span>提取码：<strong style="color:var(--amber);">9NSb</strong></span>
+              <button class="copy-btn" onclick="copyPwd(this)">复制提取码</button>
+            </div>
+            <a class="btn btn-primary" style="justify-content:center;" href="https://pan.quark.cn/s/18de5c6b7635?pwd=9NSb" target="_blank" rel="noopener" data-i18n="i_dl_btn">前往夸克网盘下载 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <footer>
-      MIT License · <a href="https://pan.quark.cn/s/18de5c6b7635?pwd=9NSb" target="_blank" rel="noopener">Replay v8.7.2 中文版下载（提取码: 9NSb）</a>
+      <span>MIT License · Replay Audio Skills & CLI Bridge</span>
+      <span>Built for Automated AI Vocal Production</span>
     </footer>
-  </div>
+  </main>
+
   <script>
-    function copyCode(btn) {
-      const code = btn.nextElementSibling.innerText;
-      navigator.clipboard.writeText(code).then(() => {
-        btn.textContent = '已复制';
-        setTimeout(() => btn.textContent = '复制', 1500);
+    // Generate subtle waveform bars
+    const waveStrip = document.getElementById('waveStrip');
+    const heights = [10, 18, 28, 16, 24, 30, 14, 22, 26, 12, 20, 29, 15, 25, 19, 27, 13, 21, 28, 16, 22, 14, 26, 18, 12];
+    heights.forEach((h, idx) => {
+      const bar = document.createElement('span');
+      bar.className = 'wave-bar';
+      bar.style.setProperty('--h', h + 'px');
+      bar.style.animationDelay = (idx * 0.08) + 's';
+      waveStrip.appendChild(bar);
+    });
+
+    // Interactive CLI Command Builder
+    function updateCmd() {
+      const mode = document.getElementById('bMode').value;
+      const model = document.getElementById('bModel').value.trim() || 'long1128';
+      const input = document.getElementById('bInput').value.trim() || 'D:\\生产\\龙\\源';
+      const out = document.getElementById('bOut').value.trim() || 'D:\\生产\\龙';
+      const f0 = document.getElementById('bF0').value;
+      const pitch = parseInt(document.getElementById('bPitch').value, 10);
+      const preStem = document.getElementById('bPreStem').checked;
+      const deEcho = document.getElementById('bDeEcho').checked;
+      const syncDb = document.getElementById('bSyncDb').checked;
+      const skip = document.getElementById('bSkip').checked;
+
+      const isJob = mode === 'batch' || mode === 'convert';
+      document.getElementById('fInputWrap').style.display = isJob ? 'flex' : 'none';
+      document.getElementById('fOutWrap').style.display = isJob ? 'flex' : 'none';
+      document.getElementById('fInputLabel').textContent = mode === 'batch' ? '--dir (源干声目录)' : '--input (单首干声文件)';
+
+      const base = 'python skills/replay-bridge/scripts/replay_cli.py';
+      let cmd = '';
+      if (mode === 'status') {
+        cmd = `${base} status`;
+      } else if (mode === 'models') {
+        cmd = `${base} models --filter ${model}`;
+      } else {
+        const parts = [`${base} ${mode}`];
+        if (mode === 'batch') {
+          parts.push(`--dir "${input}"`);
+        } else {
+          parts.push(`--input "${input}"`);
+        }
+        parts.push(`--model ${model}`);
+        parts.push(`--out "${out}"`);
+        if (pitch !== 0) parts.push(`--pitch ${pitch}`);
+        if (f0 !== 'rmvpe') parts.push(`--f0 ${f0}`);
+        if (!preStem) parts.push('--no-pre-stemmed');
+        if (!deEcho) parts.push('--no-de-echo');
+        if (!syncDb) parts.push('--no-sync-db');
+        if (mode === 'batch' && !skip) parts.push('--no-skip-existing');
+        cmd = parts.join(' `\n  ');
+      }
+      document.getElementById('builtCmd').textContent = cmd;
+    }
+
+    function copyBuiltCmd() {
+      const text = document.getElementById('builtCmd').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyCmdBtn');
+        const old = btn.textContent;
+        btn.textContent = currentLang === 'zh' ? '已复制 ✓' : 'Copied ✓';
+        setTimeout(() => btn.textContent = old, 1500);
       });
     }
+
+    function copyPwd(btn) {
+      navigator.clipboard.writeText('9NSb').then(() => {
+        const old = btn.textContent;
+        btn.textContent = currentLang === 'zh' ? '已复制 ✓' : 'Copied ✓';
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+
+    // Bilingual dictionary
+    let currentLang = 'zh';
+    const i18n = {
+      zh: {
+        nav_workflow: '工作流', nav_builder: '命令生成器', nav_features: '核心特性', nav_install: '安装与下载',
+        hero_title: '让本地 Replay 翻唱彻底自动化',
+        hero_desc: '零第三方依赖的 Python CLI 桥接工具与 Agent 技能套件。直连本地 replay-server-win.exe 推理后端，自动完成素材整理、批量人声转换、无损 WAV 导出、资源库历史同步与伴奏配对。',
+        cta_builder: '立即生成 CLI 命令', cta_download: '获取 Replay 客户端',
+        m_deps: '纯 Python 标准库', m_port: '自动探测 / 无界面拉起', m_sync: '安全写入资源库历史',
+        wf_title: '五步端到端全自动生产流水线',
+        wf_sub: '将素材归档（audio-production）与模型推理（replay-bridge）解耦为独立技能，既可单独调用，也可串联成全自动流水线。',
+        s1_t: '曲库检索与初始化', s1_d: '自动扫描本地下载目录，提取干声与伴奏至 源/，多版本自动标出等待确认，默认忽略和声轨。',
+        s2_t: '服务探测 / 拉起', s2_d: '检测运行中的 replay-server-win 动态端口；客户端未开时自动在后台无界面拉起服务。',
+        s3_t: '批量 RVC 推理', s3_d: '调用 POST /create_song，锁定 rmvpe、去回声混响、index=0.5 等参数批量跑完并输出 WAV。',
+        s4_t: '资源库历史同步', s4_d: '当 Replay.exe 未运行时自动原子写入 db.json，下次打开客户端即可在左侧资源库回听。',
+        s5_t: '伴奏配对交付', s5_d: '将 源/ 中对应伴奏移至根目录，形成成对的 歌名-人声.wav 与 歌名-伴奏.wav 成品。',
+        b_title: '交互式 CLI 命令生成器', b_sub: '调整左侧参数即可实时生成可直接粘贴到 PowerShell 执行的命令。',
+        copy: '复制命令', b_note: '默认高级参数：--index 0.5 --protect 0.33 --volume 1.0 --format wav --device cuda',
+        f_title: '为高频翻唱工作流打磨的细节',
+        f1_t: '无需守着 Electron 界面', f1_d: '自动发现已运行的后端端口；如果客户端没打开，直接在后台无界面拉起 replay-server-win.exe，省内存且可被任意 Agent 随时调用。',
+        f2_t: '防覆盖安全同步 db.json', f2_d: '写入历史记录前会先检测 Replay.exe 进程状态：仅在客户端关闭时原子替换写入，避免运行中的 Electron 内存缓存覆盖记录。',
+        f3_t: '模块化 Agent Skills', f3_d: 'replay-bridge 与 audio-production 独立拆分，复制到任何支持 Skill 规范的 AI Agent 目录即可开箱即用。',
+        i_title: '目录结构与客户端下载', i_tree_t: '仓库结构（无需复制到 Replay 安装目录）',
+        i_tree_d: '脚本会自动读取 %APPDATA%\\Replay\\com.replay.Replay（也可通过 REPLAY_HOME 环境变量覆盖），放在任意目录均可运行。',
+        i_dl_t: 'Replay 客户端环境', i_dl_d: '仅需 Windows + Replay 客户端 + Python 3.10+（无需 pip 安装任何依赖包）。',
+        i_dl_sub: '夸克网盘分享包，安装后自动包含 CUDA 推理后端', i_dl_btn: '前往夸克网盘下载 →'
+      },
+      en: {
+        nav_workflow: 'Workflow', nav_builder: 'CLI Builder', nav_features: 'Features', nav_install: 'Setup',
+        hero_title: 'Automate Local Replay Voice Conversion',
+        hero_desc: 'Zero-dependency Python CLI bridge and modular Agent Skills. Connect directly to replay-server-win.exe for batch RVC inference, lossless WAV export, safe db.json library sync, and track pairing.',
+        cta_builder: 'Build CLI Command', cta_download: 'Get Replay Client',
+        m_deps: 'Python 3 Stdlib Only', m_port: 'Auto-Detect / Headless', m_sync: 'Safe Library History Sync',
+        wf_title: '5-Stage End-to-End Automation Pipeline',
+        wf_sub: 'Cleanly decoupled into audio-production (asset curation) and replay-bridge (inference CLI), usable standalone or together.',
+        s1_t: 'Library Scan & Init', s1_d: 'Collects vocal & instrumental stems into 源/, flags multi-version conflicts, and ignores harmony tracks by default.',
+        s2_t: 'Server Discovery', s2_d: 'Detects the active replay-server-win port or launches the FastAPI server headless in the background.',
+        s3_t: 'Batch RVC Inference', s3_d: 'Submits POST /create_song jobs with rmvpe, de-echo, and index=0.5, exporting lossless WAV vocals.',
+        s4_t: 'Safe db.json Sync', s4_d: 'Atomically appends completed jobs to Replay db.json when Replay.exe is closed so history appears in-app.',
+        s5_t: 'Stem Pairing & Delivery', s5_d: 'Moves matching accompaniments to the workspace root for ready-to-mix vocal + instrumental pairs.',
+        b_title: 'Interactive CLI Command Builder', b_sub: 'Adjust options on the left to generate a ready-to-run PowerShell command.',
+        copy: 'Copy Command', b_note: 'Defaults: --index 0.5 --protect 0.33 --volume 1.0 --format wav --device cuda',
+        f_title: 'Built for Real-World Production',
+        f1_t: 'Headless & Always Callable', f1_d: 'Reuses your open Replay session or spins up replay-server-win.exe headlessly so any AI Agent can invoke it anytime.',
+        f2_t: 'Overwrite-Safe db.json Sync', f2_d: 'Checks whether Replay.exe is running before writing db.json, preventing Electron memory state from clobbering records.',
+        f3_t: 'Modular Agent Skills', f3_d: 'replay-bridge and audio-production are cleanly separated—drop into any Agent skills directory to enable immediately.',
+        i_title: 'Repository Layout & Client Download', i_tree_t: 'Zero Install Coupling',
+        i_tree_d: 'Automatically resolves %APPDATA%\\Replay\\com.replay.Replay (or override via REPLAY_HOME). No need to copy into Replay install dir.',
+        i_dl_t: 'Replay Runtime', i_dl_d: 'Requires Windows + Replay + Python 3.10+ (no pip packages required).',
+        i_dl_sub: 'Quark Drive mirror for Replay v8.7.2 (CN) with CUDA inference server', i_dl_btn: 'Download via Quark Drive →'
+      }
+    };
+
+    function toggleLang() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      document.getElementById('langToggle').textContent = currentLang === 'zh' ? 'EN' : '中文';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+    }
+
+    updateCmd();
   </script>
 </body>
 </html>
